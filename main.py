@@ -1,15 +1,20 @@
+#§I1
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 import threading, queue, socket, json, ipaddress
+import sys
 import crypto, red
 
 MAX_CONTENT_BYTES = 50 * 1024 * 1024
+APP_DIR = Path(sys.executable if getattr(sys, 'frozen', False) else __file__).resolve().parent
+INBOX = APP_DIR / 'recibidos'
 
+#§I2
 class App:
     def __init__(self, root):
         self.root = root
-        root.title('SecureLink | Comunicaci?n segura')
+        root.title('SecureLink | Comunicación segura')
         root.geometry('1120x740')
         root.minsize(880, 650)
         root.configure(bg='#0b1220')
@@ -27,6 +32,7 @@ class App:
         self.receiver_status = tk.StringVar(value='Receptor inactivo')
         self.send_status = tk.StringVar(value='Listo para enviar')
 
+#§I3
         style = ttk.Style(root)
         style.theme_use('clam')
         style.configure('TFrame', background='#0b1220')
@@ -54,10 +60,11 @@ class App:
         root.option_add('*TCombobox*Listbox.background', '#0d1728')
         root.option_add('*TCombobox*Listbox.foreground', '#e6edf7')
 
+#§I4
         page = ttk.Frame(root, padding=(24, 14))
         page.pack(fill='both', expand=True)
         ttk.Label(page, text='SecureLink', style='Brand.TLabel').pack(anchor='w')
-        ttk.Label(page, text='Comunicaci?n segura  /  Camellia + RSA',
+        ttk.Label(page, text='Comunicación segura  /  Camellia + RSA',
                   style='Subtitle.TLabel').pack(anchor='w', pady=(0, 14))
 
         workspace = ttk.Frame(page)
@@ -69,6 +76,7 @@ class App:
         receive = ttk.Frame(workspace, style='Panel.TFrame', padding=16)
         receive.grid(row=0, column=1, sticky='nsew', padx=(8, 0))
 
+#§E1A
         ttk.Label(send, text='Enviar contenido', style='Heading.TLabel').pack(anchor='w')
         for title, variable in (('IPv4 del destinatario', self.ip),
                                 ('Huella SHA-256 del destinatario', self.fp)):
@@ -78,6 +86,7 @@ class App:
             if variable is self.ip:
                 entry.focus_set()
 
+#§E2A
         ttk.Label(send, text='Mensaje').pack(anchor='w', pady=(6, 2))
         self.msg = self.text_area(send, height=3, font=('Segoe UI', 10))
         self.msg.pack(fill='x')
@@ -93,7 +102,8 @@ class App:
         ttk.Label(send, textvariable=self.send_status, style='Muted.TLabel',
                   wraplength=390).pack(anchor='w', pady=(5, 0))
 
-        ttk.Label(receive, text='Recepci?n', style='Heading.TLabel').pack(anchor='w')
+#§R0A
+        ttk.Label(receive, text='Recepción', style='Heading.TLabel').pack(anchor='w')
         ttk.Label(receive, textvariable=self.receiver_status,
                   style='Status.TLabel').pack(anchor='w', pady=(8, 5))
         self.receiver_button = ttk.Button(receive, text='Iniciar receptor',
@@ -110,10 +120,11 @@ class App:
         ttk.Label(receive, text='Cambia al cerrar y volver a abrir el programa.\n'
                                 'Compártela por un canal confiable.',
                   style='Muted.TLabel').pack(anchor='w', pady=(4, 0))
-        ttk.Label(receive, text='Prueba de alteraci?n del env?o').pack(anchor='w', pady=(12, 2))
+        ttk.Label(receive, text='Prueba de alteración del envío').pack(anchor='w', pady=(12, 2))
         ttk.Combobox(receive, textvariable=self.tamper, state='readonly',
                      values=('Sin alterar', 'BLAKE2b', 'SHA-512', 'SHA-384')).pack(fill='x')
 
+#§I5
         report = ttk.Frame(page, style='Panel.TFrame', padding=(16, 10))
         report.pack(fill='both', expand=True, pady=(14, 0))
         ttk.Label(report, text='Registro de operaciones',
@@ -130,6 +141,7 @@ class App:
         scrollbar.configure(command=self.logs.yview)
         root.after(100, self.poll)
 
+#§I6
     def text_area(self, parent, height, font, wrap='word', **options):
         return tk.Text(parent, height=height, font=font, wrap=wrap, bg='#0d1728',
                        fg='#e6edf7', insertbackground='#e6edf7', selectbackground='#31537a',
@@ -141,6 +153,7 @@ class App:
         self.root.clipboard_append(self.local_fingerprint)
         self.log('Huella propia copiada al portapapeles')
 
+#§I7
     def log(self,s): self.q.put(('log',s))
     def poll(self):
         while not self.q.empty():
@@ -167,6 +180,9 @@ class App:
             elif kind == 'send_finished':
                 self.send_status.set(value)
                 self.send_button.state(['!disabled'])
+            elif kind=='alert':
+                title,text=value
+                messagebox.showerror(title,text)
             elif kind=='received':
                 kind,name,data=value
                 if kind=='text': messagebox.showinfo('Mensaje validado',data.decode('utf-8',errors='replace'))
@@ -176,18 +192,20 @@ class App:
                         try: Path(path).write_bytes(data); self.log('Documento guardado: '+path)
                         except OSError as e: self.log(str(e))
         self.root.after(100,self.poll)
+#§E2B
     def choose(self):
         p=filedialog.askopenfilename()
         if p:
             self.file = Path(p)
             filename = self.file.name
-            self.label.configure(text=filename if len(filename) <= 32 else filename[:29] + '?')
+            self.label.configure(text=filename if len(filename) <= 32 else filename[:29] + '…')
             self.msg.configure(state='disabled')
     def clear(self):
         self.file = None
         self.label.configure(text='Modo texto')
         self.msg.configure(state='normal')
         self.msg.focus_set()
+#§E2C
     def start_send(self):
         if self.send_button.instate(['disabled']):
             return
@@ -223,6 +241,7 @@ class App:
             status = 'No se pudo preparar el contenido'
         self.q.put(('send_finished', status))
 
+#§E1B
     def sender(self,ip,fp,data,name,kind,tamper):
         try:
             with socket.create_connection((ip,red.PORT),timeout=15) as s:
@@ -242,6 +261,7 @@ class App:
         except Exception as e:
             self.log('ERROR envío: '+str(e))
             return 'Falló el envío. Consulta el registro.'
+#§R1
     def start_server(self):
         if self.running: return
         self.running = True
@@ -261,18 +281,30 @@ class App:
                 except OSError:
                     pass
 
+#§R2
     def receive_content(self,s):
         if red.receive(s)!=b'PUBLIC_KEY': raise ValueError('Solicitud inválida')
         red.send(s,self.pem)
-        packet=json.loads(red.receive(s))
-        if not isinstance(packet,dict) or packet.get('kind') not in ('text','file'):
-            raise ValueError('Tipo de contenido inválido')
-        name=packet.get('name')
-        if not isinstance(name,str) or not name or '\x00' in name:
-            raise ValueError('Nombre de contenido inválido')
-        data=crypto.decrypt(packet,self.key,self.log)
-        if len(data)>MAX_CONTENT_BYTES: raise ValueError('Máximo 50 MiB')
-        return packet['kind'],name,data
+        raw_packet=red.receive(s)
+        INBOX.mkdir(exist_ok=True)
+        enc=INBOX/('paquete_'+str(threading.get_ident())+'.enc')
+        enc.write_bytes(raw_packet); self.log('Paquete cifrado guardado: '+str(enc))
+        def discard():
+            if enc.exists():
+                enc.unlink(); self.log('Archivo cifrado eliminado: '+enc.name)
+        try:
+            packet=json.loads(enc.read_bytes())
+            if not isinstance(packet,dict) or packet.get('kind') not in ('text','file'):
+                raise ValueError('Tipo de contenido inválido')
+            name=packet.get('name')
+            if not isinstance(name,str) or not name or '\x00' in name:
+                raise ValueError('Nombre de contenido inválido')
+            data=crypto.decrypt(packet,self.key,self.log,discard)
+            if len(data)>MAX_CONTENT_BYTES: raise ValueError('Máximo 50 MiB')
+            return packet['kind'],name,data
+        finally:
+            discard()
+#§R3
     def server(self):
         try:
             with socket.socket() as srv:
@@ -300,7 +332,9 @@ class App:
                         except Exception as e:
                             if self.receiver_stop.is_set():
                                 break
-                            self.log('RECHAZADO: '+str(e)+' | paquete descartado')
+                            self.log('RECHAZADO: '+str(e)+' | mensaje eliminado')
+                            title='Vulneración detectada' if 'SHA-384' in str(e) else 'Comunicación alterada'
+                            self.q.put(('alert',(title,str(e)+'\nEl mensaje fue eliminado.')))
                             try: red.send(s,('ERROR: '+str(e)).encode())
                             except OSError: pass
                         else:
@@ -313,5 +347,6 @@ class App:
         except Exception as e: self.log('ERROR receptor: '+str(e))
         finally:
             self.q.put(('receiver_finished', None))
+#§I8
 if __name__=='__main__':
     root=tk.Tk(); App(root); root.mainloop()

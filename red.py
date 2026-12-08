@@ -1,7 +1,9 @@
+#§N1
 import socket, struct, subprocess, re, ipaddress, hashlib
 PORT=5050
 LIMIT=75*1024*1024
 
+#§N2
 def send(sock,data):
     if len(data)>LIMIT: raise ValueError('Paquete demasiado grande')
     sock.sendall(struct.pack('!I',len(data))+data)
@@ -16,6 +18,7 @@ def receive(sock):
     n=struct.unpack('!I',exact(sock,4))[0]
     if n>LIMIT: raise ValueError('Paquete demasiado grande')
     return exact(sock,n)
+#§E1
 def mac(ip):
     ip=str(ipaddress.IPv4Address(ip))
     try:
@@ -26,4 +29,5 @@ def mac(ip):
                 if m: return m.group().replace('-',':')
     except (OSError,subprocess.TimeoutExpired): pass
     return 'No disponible (ARP requiere red local)'
+#§N3
 def fingerprint(pem): return hashlib.sha256(pem).hexdigest()

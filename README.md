@@ -20,6 +20,4 @@
 - test_crypto.py: pruebas positivas y negativas.
 
 ## Límites
-Archivos de cualquier extensión hasta 50 MiB; IPv4; llaves efímeras por ejecución; MAC disponible solo si aparece en la tabla ARP de la LAN. No se almacenan archivos cifrados: los paquetes rechazados se descartan en memoria, sin garantía de borrado físico de RAM. El HMAC protege contra modificación del paquete con la clave secreta, pero no autentica la identidad del emisor; cualquier persona que conozca la llave pública puede generar su propio paquete válido. No hay prevención de repetición ni cifrado de metadatos. Prototipo educativo, no servicio de producción. No compartir llaves privadas. Las pruebas de interfaz y LAN deben hacerse en los equipos del equipo de trabajo.
-
-
+Archivos de cualquier extensión hasta 50 MiB; IPv4; llaves efímeras por ejecución; MAC disponible solo si aparece en la tabla ARP de la LAN. El paquete cifrado se guarda como .enc solo durante la validación y se elimina siempre, sin garantía de borrado físico del disco. El HMAC protege contra modificación del paquete con la clave secreta, pero no autentica la identidad del emisor; cualquier persona que conozca la llave pública puede generar su propio paquete válido. No hay prevención de repetición ni cifrado de metadatos. Prototipo educativo, no servicio de producción. No compartir llaves privadas. Las pruebas de interfaz y LAN deben hacerse en los equipos del equipo de trabajo.
