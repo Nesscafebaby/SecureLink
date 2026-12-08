@@ -22,8 +22,4 @@
 ## Límites
 Archivos de cualquier extensión hasta 50 MiB; IPv4; llaves efímeras por ejecución; MAC disponible solo si aparece en la tabla ARP de la LAN. No se almacenan archivos cifrados: los paquetes rechazados se descartan en memoria, sin garantía de borrado físico de RAM. El HMAC protege contra modificación del paquete con la clave secreta, pero no autentica la identidad del emisor; cualquier persona que conozca la llave pública puede generar su propio paquete válido. No hay prevención de repetición ni cifrado de metadatos. Prototipo educativo, no servicio de producción. No compartir llaves privadas. Las pruebas de interfaz y LAN deben hacerse en los equipos del equipo de trabajo.
 
-## Entrega
 
-Completar la portada y agregar la introducción y la conclusión que cada integrante redacte personalmente en [Documentacion.md](Documentacion.md). El programa cubre el alcance base de tres integrantes. Con cuatro integrantes se exige un módulo simétrico y uno asimétrico adicionales. Con cinco se exigen dos de cada tipo.
-
-Subir el programa y la documentación a Google Drive o OneDrive, verificar desde una sesión sin permisos previos que el docente pueda descargarlos y colocar únicamente la liga en el aula virtual.
