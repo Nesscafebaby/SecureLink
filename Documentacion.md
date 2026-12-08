@@ -20,7 +20,7 @@ Fecha: [fecha de entrega]
 ## 1. Introducciones individuales
 
 ### Integrante 1 · [Nombre]
-En este proyecto pude aplicar lo aprendido en clase al envío de mensajes y archivos entre dos equipos. Con SecureLink entendí cómo el cifrado protege el contenido y cómo las verificaciones de integridad permiten detectar cambios durante la transmisión.
+[Introducción personal sobre el contexto del proyecto y la confidencialidad.]
 
 ### Integrante 2 · [Nombre]
 [Introducción personal sobre la integridad de datos y los riesgos de alteración.]
@@ -71,7 +71,7 @@ El sistema protege la confidencialidad del contenido y verifica la integridad de
 Cada integrante debe relacionar las vulnerabilidades estudiadas en clase con medidas concretas y explicar su participación en el proyecto.
 
 ### Integrante 1 · [Nombre]
-Las pruebas me ayudaron a relacionar cada riesgo con una medida concreta. Usé el cifrado para proteger el contenido, la huella de la llave pública para reducir el riesgo de suplantación y los hashes para detectar alteraciones. Al probar un envío con el SHA-384 modificado, comprobé que el receptor rechazó el mensaje antes de mostrarlo.
+[Conclusión personal.]
 
 ### Integrante 2 · [Nombre]
 [Conclusión personal.]
